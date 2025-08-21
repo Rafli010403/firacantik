@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Puzzle Kita</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background: linear-gradient(to bottom, #ffe3ec, #ffb6c1);
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      color: #6b1839;
+      padding: 20px;
+      margin: 0;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .puzzle-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    #puzzleContainer {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      width: 90vw;
+      max-width: 510px;
+      aspect-ratio: 1 / 1;
+      border: 5px solid white;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+      background-color: #fff;
+    }
+
+    .tile {
+      width: 100%;
+      height: 100%;
+      background-image: url('puzzle.jpg');
+      background-size: 510px 510px;
+      border: 1px solid #eee;
+      box-sizing: border-box;
+      cursor: pointer;
+    }
+
+    .tile:hover {
+      border: 2px solid #ff69b4;
+    }
+
+    .preview {
+      border: 3px solid white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      border-radius: 10px;
+      max-width: 300px;
+      width: 90vw;
+    }
+
+    .btn {
+      margin-top: 25px;
+      background: white;
+      color: #bb377d;
+      padding: 10px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      display: inline-block;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #ffd4e5;
+    }
+
+    #congrats {
+      display: none;
+      margin-top: 20px;
+      font-size: 20px;
+      background: #ffebf0;
+      padding: 15px;
+      border-radius: 10px;
+      color: #d63384;
+    }
+
+    @media screen and (max-width: 600px) {
+      .puzzle-wrapper {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .preview {
+        max-width: 90vw;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🧩 Puzzle Cinta Alakadarnya – 3x3 🧩</h1>
+  <p>Susun foto kita jadi utuh lagi yaa 💞</p>
+
+  <div class="puzzle-wrapper">
+    <div id="puzzleContainer"></div>
+    <img src="puzzle.jpg" alt="Contoh Gambar" class="preview">
+  </div>
+
+  <div id="congrats">🎉 Yey! Kamu berhasil menyusun foto kita! 🥰💖</div>
+
+  <a href="index.html" class="btn">← Kembali ke Beranda</a>
+  <a href="game-memory.html" class="btn">🧠 Memory Card Cinta 💞</a>
+  <a href="game-hati.html" class="btn">💘 Temukan Hati</a>
+  <a href="game-kejar.html" class="btn">🕹️ Kejar Akuuuuuuuuu!</a>
+
+  <script>
+    const puzzle = document.getElementById('puzzleContainer');
+    const total = 9;
+    const size = 170;
+    const positions = [];
+    let firstClick = null;
+
+    function initPuzzle() {
+      puzzle.innerHTML = "";
+      positions.length = 0;
+      for (let i = 0; i < total; i++) positions.push(i);
+      shuffle(positions);
+
+      for (let i = 0; i < total; i++) {
+        const div = document.createElement('div');
+        div.classList.add('tile');
+        div.dataset.index = i;
+        const bgPosX = (positions[i] % 3) * -size;
+        const bgPosY = Math.floor(positions[i] / 3) * -size;
+        div.style.backgroundPosition = `${bgPosX}px ${bgPosY}px`;
+        div.addEventListener('click', () => selectTile(div));
+        puzzle.appendChild(div);
+      }
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function selectTile(tile) {
+      if (!firstClick) {
+        firstClick = tile;
+        tile.style.border = '2px solid #ff69b4';
+      } else if (tile === firstClick) {
+        tile.style.border = '';
+        firstClick = null;
+      } else {
+        const temp = tile.style.backgroundPosition;
+        tile.style.backgroundPosition = firstClick.style.backgroundPosition;
+        firstClick.style.backgroundPosition = temp;
+
+        tile.style.border = '';
+        firstClick.style.border = '';
+        firstClick = null;
+
+        checkPuzzle();
+      }
+    }
+
+    function checkPuzzle() {
+      const tiles = document.querySelectorAll('.tile');
+      let correct = true;
+      tiles.forEach((tile, i) => {
+        const correctX = (i % 3) * -size + 'px';
+        const correctY = Math.floor(i / 3) * -size + 'px';
+        if (tile.style.backgroundPosition !== `${correctX} ${correctY}`) {
+          correct = false;
+        }
+      });
+
+      if (correct) {
+        document.getElementById('congrats').style.display = 'block';
+      }
+    }
+
+    initPuzzle();
+  </script>
+
+  <!-- 🎵 Audio lokal autoplay -->
+  <audio autoplay loop muted oncanplay="this.muted=false">
+    <source src="still_with_you.mp3" type="audio/mpeg">
+  </audio>
+
+</body>
+</html>
